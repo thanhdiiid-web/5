@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ghép Hình Dễ Thương</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Baloo 2', cursive;
+    background: #ffe066;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+h1 {
+    margin-top: 20px;
+    color: #ff69b4;
+    font-size: 26px;
+    text-align: center;
+}
+
+#puzzle {
+    width: 90vw;
+    max-width: 400px;
+    aspect-ratio: 1/1;
+    display: grid;
+    gap: 4px;
+    margin-top: 20px;
+}
+
+.piece {
+    border-radius: 16px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    background-image: url('3.jpg'); /* ĐỔI ẢNH */
+    background-repeat: no-repeat;
+    transition: transform 0.2s;
+}
+
+.piece.selected {
+    transform: scale(0.9);
+    outline: 4px solid #ff69b4;
+}
+
+/* POPUP */
+#overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
+#popup {
+    background: white;
+    padding: 25px;
+    border-radius: 20px;
+    text-align: center;
+    font-size: 22px;
+    color: #ff1493;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🧩 Châu cute 🌼</h1>
+<div id="puzzle"></div>
+
+<div id="overlay">
+    <div id="popup">
+        🎉 Iu Châu nhất trên đời 💖
+    </div>
+</div>
+
+<script>
+const puzzle = document.getElementById("puzzle");
+const overlay = document.getElementById("overlay");
+
+const size = 3;
+let selectedPiece = null;
+
+puzzle.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+
+// Tạo mảnh
+for (let i = 0; i < size * size; i++) {
+    const piece = document.createElement("div");
+    piece.classList.add("piece");
+    piece.dataset.correct = i;
+
+    const row = Math.floor(i / size);
+    const col = i % size;
+
+    piece.style.backgroundSize = `${size * 100}% ${size * 100}%`;
+    piece.style.backgroundPosition = `${col * (100 / (size - 1))}% ${row * (100 / (size - 1))}%`;
+
+    puzzle.appendChild(piece);
+}
+
+shuffle();
+
+function shuffle() {
+    let nodes = Array.from(puzzle.children);
+    nodes.sort(() => Math.random() - 0.5);
+    nodes.forEach(node => puzzle.appendChild(node));
+}
+
+// Đổi vị trí
+puzzle.addEventListener("click", (e) => {
+    if (!e.target.classList.contains("piece")) return;
+
+    if (!selectedPiece) {
+        selectedPiece = e.target;
+        selectedPiece.classList.add("selected");
+    } else {
+        swap(selectedPiece, e.target);
+        selectedPiece.classList.remove("selected");
+        selectedPiece = null;
+        checkWin();
+    }
+});
+
+function swap(a, b) {
+    const parent = a.parentNode;
+    const temp = document.createElement("div");
+    parent.insertBefore(temp, a);
+    parent.insertBefore(a, b);
+    parent.insertBefore(b, temp);
+    parent.removeChild(temp);
+}
+
+function checkWin() {
+    let win = true;
+    [...puzzle.children].forEach((piece, index) => {
+        if (parseInt(piece.dataset.correct) !== index) {
+            win = false;
+        }
+    });
+
+    if (win) {
+        overlay.style.display = "flex";
+    }
+}
+
+// Nhấn vào popup để đóng
+overlay.addEventListener("click", () => {
+    overlay.style.display = "none";
+});
+</script>
+
+</body>
+</html>
